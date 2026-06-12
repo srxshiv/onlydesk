@@ -63,7 +63,7 @@ export const ToolWorkspace = (_props: ToolWorkspaceProps) => {
 /* ===== The 7-day matrix ===== */
 
 const HabitMatrix = ({ habits, week }: { habits: TodoEntry[]; week: Date[] }) => {
-  if (!habits.length) return <p className="py-8 text-center text-sm italic text-ink-dim/70">No recurring habits yet — try “gym at 7pm every Monday” below.</p>
+  if (!habits.length) return <p className="py-8 text-center text-sm italic text-ink-dim/70">No habits to track. Bold strategy — discipline by vibes. Try “gym at 7pm every Monday” below.</p>
   const today = isoDate(new Date())
 
   return (
@@ -124,27 +124,66 @@ const HabitRow = ({ habit, week }: { habit: TodoEntry; week: Date[] }) => {
   )
 }
 
-/** The mechanical click — a fast press-in, an overshooting spring back, a popping tick. */
-const MatrixCheck = ({ done, disabled, dim, onToggle }: { done: boolean; disabled?: boolean; dim?: boolean; onToggle: () => void }) => (
-  <motion.button
-    whileTap={{ scale: 0.72 }}
-    transition={{ type: 'spring', stiffness: 640, damping: 16 }}
-    onClick={onToggle}
-    disabled={disabled}
-    aria-label={done ? 'Mark not done' : 'Mark done'}
-    className={cn(
-      'mx-auto my-1 flex h-7 w-7 items-center justify-center rounded-lg border transition-colors',
-      done ? 'border-accent/60 bg-accent/30 shadow-[0_0_12px_hsl(var(--accent)/0.35)]' : 'border-line/[0.14] bg-pane/[0.04] hover:border-accent/40',
-      dim && 'opacity-35',
-    )}
-  >
-    {done && (
-      <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 700, damping: 18 }}>
-        <Check size={14} className="text-ink" />
-      </motion.span>
-    )}
-  </motion.button>
-)
+/**
+ * The satisfaction click — press-in, overshooting spring back, a popping tick,
+ * a color bloom, and a burst of dust from under the stamp. Particle geometry is
+ * computed in the click handler (never in render) and self-cleans in 650ms.
+ */
+const MatrixCheck = ({ done, disabled, dim, onToggle }: { done: boolean; disabled?: boolean; dim?: boolean; onToggle: () => void }) => {
+  const [burst, setBurst] = useState<{ id: number; parts: { x: number; y: number; s: number }[] } | null>(null)
+
+  const click = () => {
+    if (!done) {
+      // 9 motes, evenly fanned with jitter, flying 14–30px out.
+      const parts = Array.from({ length: 9 }, (_, i) => {
+        const angle = (i / 9) * Math.PI * 2 + Math.random() * 0.6
+        const radius = 14 + Math.random() * 16
+        return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, s: 2 + Math.random() * 2.5 }
+      })
+      setBurst({ id: Date.now(), parts })
+      setTimeout(() => setBurst(null), 650)
+    }
+    onToggle()
+  }
+
+  return (
+    <motion.button
+      whileTap={{ scale: 0.72 }}
+      transition={{ type: 'spring', stiffness: 640, damping: 16 }}
+      onClick={click}
+      disabled={disabled}
+      aria-label={done ? 'Mark not done' : 'Mark done'}
+      className={cn(
+        'relative mx-auto my-1 flex h-7 w-7 items-center justify-center rounded-lg border transition-colors',
+        done ? 'border-accent/60 bg-accent/30 shadow-[0_0_12px_hsl(var(--accent)/0.35)]' : 'border-line/[0.14] bg-pane/[0.04] hover:border-accent/40',
+        dim && 'opacity-35',
+      )}
+    >
+      {done && (
+        <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1.15, rotate: 0 }} transition={{ type: 'spring', stiffness: 700, damping: 14 }}>
+          <Check size={14} className="text-ink" />
+        </motion.span>
+      )}
+      {burst && (
+        <span key={burst.id} className="pointer-events-none absolute inset-0" aria-hidden>
+          {/* color bloom */}
+          <motion.span initial={{ scale: 0.4, opacity: 0.65 }} animate={{ scale: 2.1, opacity: 0 }} transition={{ duration: 0.5, ease: 'easeOut' }} className="absolute inset-0 rounded-lg border-2 border-accent" />
+          {/* dust motes */}
+          {burst.parts.map((p, i) => (
+            <motion.span
+              key={i}
+              initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
+              animate={{ x: p.x, y: p.y, opacity: 0, scale: 0.4 }}
+              transition={{ duration: 0.55, ease: [0.2, 0.8, 0.4, 1] }}
+              className="absolute left-1/2 top-1/2 rounded-full bg-accent"
+              style={{ width: p.s, height: p.s, marginLeft: -p.s / 2, marginTop: -p.s / 2, boxShadow: '0 0 6px hsl(var(--accent)/0.8)' }}
+            />
+          ))}
+        </span>
+      )}
+    </motion.button>
+  )
+}
 
 /* ===== One-off tasks under the matrix ===== */
 

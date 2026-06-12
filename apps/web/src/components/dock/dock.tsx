@@ -5,7 +5,21 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Command, Database, LayoutGrid, Move, Store } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { useDeskStore } from '@/lib/desk-store'
-import { FOCUS_SPACES, getSpace } from '@/lib/spaces'
+import { FOCUS_SPACES, getSpace, type SpaceId } from '@/lib/spaces'
+import { ImagePlaceholder } from '@/components/ui/image-placeholder'
+
+/*
+ * TODO(asset): three small tactile desk objects (transparent PNGs, ~96px,
+ * lit warmly from above to match the lamp) for the Focus Space switcher:
+ *  - professional → a brass-nibbed fountain pen, capped, at a jaunty angle
+ *  - personal     → a small dumbbell with worn knurling
+ *  - zen          → a steaming cup of matcha on a wooden coaster
+ */
+const SPACE_OBJECT_DESCRIPTION: Record<SpaceId, string> = {
+  professional: 'Fountain pen render',
+  personal: 'Dumbbell render',
+  zen: 'Matcha cup render',
+}
 
 /**
  * The dock — a small wooden tray at the bottom edge of the desk holding brass
@@ -69,7 +83,11 @@ export const Dock = () => {
                       s.id === activeSpace ? 'bg-pane/[0.12] text-ink' : 'text-ink-dim hover:bg-pane/[0.07] hover:text-ink',
                     )}
                   >
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.accent, boxShadow: `0 0 10px ${s.accent}88` }} />
+                    {/* The space's desk object (asset pending) with its accent glow */}
+                    <span className="relative shrink-0">
+                      <ImagePlaceholder description={SPACE_OBJECT_DESCRIPTION[s.id]} className="h-8 w-8" />
+                      <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full" style={{ backgroundColor: s.accent, boxShadow: `0 0 8px ${s.accent}99` }} />
+                    </span>
                     <span className="flex-1">
                       <span className="block font-display text-sm leading-tight">{s.name}</span>
                       <span className="block text-[10px] italic text-ink-dim/80">{s.tagline}</span>

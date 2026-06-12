@@ -50,9 +50,11 @@ type WidgetProps = {
   space: SpaceId
   /** Freeform drag bounds. */
   canvasRef: React.RefObject<HTMLDivElement | null>
+  /** Called when the widget actually relocated; prev = its old center, canvas-relative. */
+  onRelocated?: (widgetId: string, prev: { x: number; y: number }) => void
 }
 
-export const Widget = memo(function Widget({ widget, manifest, mode, space, canvasRef }: WidgetProps) {
+export const Widget = memo(function Widget({ widget, manifest, mode, space, canvasRef, onRelocated }: WidgetProps) {
   const { setWidgetSize, moveWidget, bringToFront, swapWidgets, expandTool, expandedTool } = useDeskStore()
   // Freeform drag deltas live in motion values; the committed position lives in
   // the store as left/top. On release we fold the delta into the store and zero
@@ -60,13 +62,27 @@ export const Widget = memo(function Widget({ widget, manifest, mode, space, canv
   const dx = useMotionValue(0)
   const dy = useMotionValue(0)
   const selfRef = useRef<HTMLDivElement | null>(null)
+  // Where the widget sat when the grab began (canvas-relative center) — the
+  // coffee-ring easter egg needs the old spot after a real relocation.
+  const grabbedFrom = useRef<{ x: number; y: number } | null>(null)
 
   const accent = ACCENT_HEX[manifest.icon.color] ?? '#a1a1aa'
   const Icon = DESK_OBJECT_ICONS[manifest.icon.deskObject] ?? Package
   const isFreeform = mode === 'freeform'
   const dims = SIZE_DIMS[widget.size]
 
+  const onDragStart = () => {
+    if (isFreeform) bringToFront(space, widget.id)
+    const self = selfRef.current?.getBoundingClientRect()
+    const canvas = canvasRef.current?.getBoundingClientRect()
+    grabbedFrom.current = self && canvas ? { x: self.left + self.width / 2 - canvas.left, y: self.top + self.height / 2 - canvas.top } : null
+  }
+
   const onDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: { point: { x: number; y: number }; offset: { x: number; y: number } }) => {
+    // A real relocation (not a wiggle) may reveal what was under the widget.
+    if (grabbedFrom.current && Math.hypot(info.offset.x, info.offset.y) > 40) {
+      onRelocated?.(widget.id, grabbedFrom.current)
+    }
     if (isFreeform) {
       const bounds = canvasRef.current?.getBoundingClientRect()
       const maxX = bounds ? Math.max(0, bounds.width - dims.w) : Infinity
@@ -109,14 +125,16 @@ export const Widget = memo(function Widget({ widget, manifest, mode, space, canv
       dragMomentum={false}
       dragElastic={isFreeform ? 0 : 0.12}
       dragSnapToOrigin={!isFreeform}
-      onDragStart={() => isFreeform && bringToFront(space, widget.id)}
+      onDragStart={onDragStart}
       onDragEnd={onDragEnd}
-      whileDrag={{ scale: 1.04, boxShadow: '0 32px 80px rgba(0,0,0,0.6)', zIndex: 60 }}
+      // Lifted toward the user: +2% scale, a longer softer shadow underneath.
+      whileDrag={{ scale: 1.02, boxShadow: '0 42px 96px rgba(8,4,0,0.68)', zIndex: 60 }}
       whileHover={{ scale: 1.005 }}
       initial={{ opacity: 0, scale: 0.92 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.92 }}
-      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+      // The drop thud: heavy spring, slight overshoot, settles like real weight.
+      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
       className={cn(
         'group pane-edge relative flex cursor-grab flex-col overflow-hidden rounded-2xl border border-line/10 bg-pane/[0.055] backdrop-blur-xl active:cursor-grabbing',
         !isFreeform && SIZE_SPANS[widget.size],

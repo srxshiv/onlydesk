@@ -21,8 +21,9 @@ export type ToolComponents = {
 }
 
 const WorkspaceLoading = () => (
-  <div className="flex h-full items-center justify-center text-ink-dim">
+  <div className="flex h-full flex-col items-center justify-center gap-2 text-ink-dim">
     <Loader2 size={18} className="animate-spin" />
+    <p className="text-xs italic text-ink-dim/70">Polishing the brass…</p>
   </div>
 )
 

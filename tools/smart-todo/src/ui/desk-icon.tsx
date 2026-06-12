@@ -69,8 +69,8 @@ export const ToolDeskIcon = ({ size }: ToolDeskIconProps) => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto">
-        {records.isLoading && <li className="py-2 text-center text-[11px] text-ink-dim/60">opening the notebook…</li>}
-        {!records.isLoading && items.length === 0 && <li className="py-2 text-center text-[11px] italic text-ink-dim/60">Nothing on the desk for today.</li>}
+        {records.isLoading && <li className="py-2 text-center text-[11px] text-ink-dim/60">dusting off the notebook…</li>}
+        {!records.isLoading && items.length === 0 && <li className="px-2 py-2 text-center text-[11px] italic leading-relaxed text-ink-dim/60">Wow. Either you’re an operational god, or you’re lying to yourself. Add a task.</li>}
         {items.map((t) => {
           const habit = isRecurring(t)
           const done = habit ? isCompletedOn(t, today) : false

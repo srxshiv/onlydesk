@@ -27,6 +27,8 @@ type DeskState = {
   layoutMode: LayoutMode
   widgets: Record<SpaceId, DeskWidget[]>
   nextZ: number
+  /** The desk lamp. Off = sleep mode: moonlight ambient, dimmed widgets. */
+  lampOn: boolean
   /** Transient overlay state — never persisted. */
   overlay: OverlayId
   /** Tool currently expanded into its Workspace View (layoutId morph). */
@@ -35,6 +37,7 @@ type DeskState = {
   setSpace: (space: SpaceId) => void
   setLayoutMode: (mode: LayoutMode) => void
   toggleLayoutMode: () => void
+  toggleLamp: () => void
   openOverlay: (overlay: Exclude<OverlayId, null>) => void
   closeOverlay: () => void
   expandTool: (toolId: string) => void
@@ -64,12 +67,14 @@ export const useDeskStore = create<DeskState>()(
       layoutMode: 'grid',
       widgets: EMPTY,
       nextZ: 1,
+      lampOn: true,
       overlay: null,
       expandedTool: null,
 
       setSpace: (space) => set({ activeSpace: space, expandedTool: null }),
       setLayoutMode: (mode) => set({ layoutMode: mode }),
       toggleLayoutMode: () => set((s) => ({ layoutMode: s.layoutMode === 'grid' ? 'freeform' : 'grid' })),
+      toggleLamp: () => set((s) => ({ lampOn: !s.lampOn })),
       openOverlay: (overlay) => set({ overlay }),
       closeOverlay: () => set({ overlay: null, expandedTool: null }),
       expandTool: (toolId) => set({ expandedTool: toolId, overlay: null }),
@@ -161,7 +166,7 @@ export const useDeskStore = create<DeskState>()(
     }),
     {
       name: 'onlydesk:desk',
-      partialize: (s) => ({ activeSpace: s.activeSpace, layoutMode: s.layoutMode, widgets: s.widgets, nextZ: s.nextZ }),
+      partialize: (s) => ({ activeSpace: s.activeSpace, layoutMode: s.layoutMode, widgets: s.widgets, nextZ: s.nextZ, lampOn: s.lampOn }),
     },
   ),
 )

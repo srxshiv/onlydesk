@@ -1,7 +1,10 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { motion, useAnimationControls } from 'framer-motion'
 import { AmbientBackground } from '@/components/ambient/ambient-background'
+import { SpecularGlow } from '@/components/ambient/specular-glow'
+import { DeskLamp } from '@/components/ambient/desk-lamp'
 import { DeskCanvas } from '@/components/desk/desk-canvas'
 import { Dock } from '@/components/dock/dock'
 import { ContextDrawer } from '@/components/drawer/context-drawer'
@@ -19,7 +22,8 @@ import { api } from '@/lib/api'
  * is rehydrated from localStorage, so we gate the first paint on mount.
  */
 export const DeskShell = () => {
-  const { activeSpace, overlay, openOverlay, closeOverlay, syncWithInstalled, applyServerLayouts } = useDeskStore()
+  const { activeSpace, lampOn, overlay, openOverlay, closeOverlay, syncWithInstalled, applyServerLayouts } = useDeskStore()
+  const clunk = useAnimationControls()
   const available = useAvailableTools()
   const installed = useInstalledTools()
   const [mounted, setMounted] = useState(false)
@@ -75,16 +79,27 @@ export const DeskShell = () => {
     return () => window.removeEventListener('keydown', onKey)
   }, [openOverlay, closeOverlay])
 
+  // The drawer is heavy mahogany: when it lands on its rails, the whole desk
+  // takes a 1px hit. Fired via a custom event so the drawer stays decoupled.
+  useEffect(() => {
+    const onClunk = () => void clunk.start({ x: [0, -1.5, 0.8, 0], transition: { duration: 0.16, ease: 'easeOut' } })
+    window.addEventListener('onlydesk:clunk', onClunk)
+    return () => window.removeEventListener('onlydesk:clunk', onClunk)
+  }, [clunk])
+
   const manifests = useMemo(() => new Map((available.data ?? []).map((m) => [m.id, m])), [available.data])
 
   if (!mounted) return <div className="min-h-screen" />
 
   // The active space's palette cascades through CSS vars — wood, accent,
-  // hairlines, buttons, everything re-tints together.
+  // hairlines, buttons, everything re-tints together. data-lamp drives the
+  // sleep-mode dimming rules in globals.css.
   return (
-    <div style={spaceCssVars(getSpace(activeSpace)) as React.CSSProperties}>
-      <AmbientBackground activeSpace={activeSpace} />
-      <main className="mx-auto max-w-7xl px-5 pb-36 pt-10 sm:px-8">
+    <motion.div animate={clunk} data-lamp={lampOn ? 'on' : 'off'} style={spaceCssVars(getSpace(activeSpace)) as React.CSSProperties}>
+      <AmbientBackground activeSpace={activeSpace} lampOn={lampOn} />
+      <SpecularGlow />
+      <DeskLamp />
+      <main className="desk-dimmable mx-auto max-w-7xl px-5 pb-36 pt-10 sm:px-8">
         <DeskCanvas manifests={manifests} />
       </main>
       <Dock />
@@ -92,6 +107,6 @@ export const DeskShell = () => {
       <ContextDrawer open={overlay === 'drawer'} onClose={closeOverlay} />
       <AppStore open={overlay === 'store'} onClose={closeOverlay} />
       <CommandPalette open={overlay === 'palette'} onClose={closeOverlay} />
-    </div>
+    </motion.div>
   )
 }

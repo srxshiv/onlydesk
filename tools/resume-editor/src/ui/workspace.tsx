@@ -105,7 +105,7 @@ export const ToolWorkspace = (_props: ToolWorkspaceProps) => {
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {!output ? (
             <div className="flex h-full items-center justify-center text-center">
-              <p className="max-w-xs text-sm italic text-ink-dim/70">{running ? 'The lamp is on — your resume is being tailored…' : 'Paste a JD and tailor. The diff, LaTeX, and preview land here.'}</p>
+              {running ? <SassyTicker /> : <p className="max-w-xs text-sm italic text-ink-dim/70">Paste a JD and tailor. The diff, LaTeX, and preview land here.</p>}
             </div>
           ) : tab === 'diff' ? (
             <DiffView output={output} />
@@ -117,6 +117,31 @@ export const ToolWorkspace = (_props: ToolWorkspaceProps) => {
         </div>
       </div>
     </div>
+  )
+}
+
+/** Loading copy with personality — rotates while Gemini works. */
+const SASSY_PHRASES = [
+  'Gemini is currently contemplating its life choices…',
+  'Reading your work log so you don’t have to…',
+  'Convincing LaTeX to compile on the first try… optimistic.',
+  'Translating “synergy” out of the job description…',
+  'Bribing the typesetting gnomes with em-dashes…',
+  'Cross-referencing your actual skills with their wishlist…',
+]
+
+const SassyTicker = () => {
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => setI((v) => (v + 1) % SASSY_PHRASES.length), 2600)
+    return () => clearInterval(t)
+  }, [])
+  return (
+    <AnimatePresence mode="wait">
+      <motion.p key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3 }} className="max-w-xs text-sm italic text-ink-dim/70">
+        {SASSY_PHRASES[i]}
+      </motion.p>
+    </AnimatePresence>
   )
 }
 
