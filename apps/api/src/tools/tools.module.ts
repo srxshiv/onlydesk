@@ -14,6 +14,12 @@ import { AgentsModule } from '../agents/agents.module'
 import { TOOL_ACTIONS_QUEUE } from '../jobs/queue.constants'
 import { resumeEditorTool } from '@onlydesk/tool-resume-editor'
 import { smartTodoTool } from '@onlydesk/tool-smart-todo'
+import { ironLogTool } from '@onlydesk/tool-iron-log'
+import { socialMegaphoneTool } from '@onlydesk/tool-social-megaphone'
+import { personalCrmTool } from '@onlydesk/tool-personal-crm'
+import { knowledgeLoomTool } from '@onlydesk/tool-knowledge-loom'
+import { sundayMirrorTool } from '@onlydesk/tool-sunday-mirror'
+import { goalArchitectTool } from '@onlydesk/tool-goal-architect'
 
 @Module({
   imports: [
@@ -40,6 +46,12 @@ export class ToolsModule implements OnModuleInit {
     // the DB registry so the system reaches a predictable, queryable state on boot.
     this.registry.register(resumeEditorTool)
     this.registry.register(smartTodoTool)
+    this.registry.register(ironLogTool)
+    this.registry.register(socialMegaphoneTool)
+    this.registry.register(personalCrmTool)
+    this.registry.register(knowledgeLoomTool)
+    this.registry.register(sundayMirrorTool)
+    this.registry.register(goalArchitectTool)
     try {
       await this.manifests.upsertBuiltin(this.registry.list())
     } catch (e) {

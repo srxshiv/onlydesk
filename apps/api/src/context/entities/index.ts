@@ -109,6 +109,20 @@ export class TodoEntity {
   @CreateDateColumn({ name: 'created_at' }) createdAt!: Date
 }
 
+@Entity('ctx_relationship')
+@Index(['userId', 'lastContact'])
+export class RelationshipEntity {
+  @PrimaryGeneratedColumn('uuid') id!: string
+  @Column({ name: 'user_id' }) userId!: string
+  @Column({ type: 'varchar', length: 256 }) name!: string
+  @Column({ type: 'text', array: true, default: () => "'{}'" }) tags!: string[]
+  @Column({ name: 'last_contact', type: 'date' }) lastContact!: string
+  @Column({ name: 'decay_days', type: 'int', default: 60 }) decayDays!: number
+  @Column({ type: 'jsonb', default: () => "'[]'::jsonb" }) interactions!: { date: string; note: string; tags: string[] }[]
+  @Column({ name: 'ping_draft', type: 'text', nullable: true }) pingDraft!: string | null
+  @CreateDateColumn({ name: 'created_at' }) createdAt!: Date
+}
+
 @Entity('ctx_summaries')
 export class ContextSummaryEntity {
   @PrimaryGeneratedColumn('uuid') id!: string

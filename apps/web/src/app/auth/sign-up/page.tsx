@@ -4,8 +4,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Lock, Mail, User } from 'lucide-react'
+import { signIn } from 'next-auth/react'
 import { useSignUp } from '@/hooks/use-auth'
-import { AuthError, AuthInput, AuthNotice, AuthShell, AuthSubmit } from '@/components/auth/auth-shell'
+import { AuthError, AuthInput, AuthNotice, AuthShell, AuthSubmit, OAuthButtons } from '@/components/auth/auth-shell'
 
 export default function SignUp() {
   const router = useRouter()
@@ -43,6 +44,8 @@ export default function SignUp() {
           if (problem) return
           try {
             await mut.mutateAsync({ ...form, name: form.name.trim() })
+            // Establish the NextAuth session on top of the fresh account.
+            await signIn('credentials', { email: form.email, password: form.password, redirect: false })
             router.push('/desk')
           } catch {
             /* surfaced via mut.error below */
@@ -66,6 +69,7 @@ export default function SignUp() {
         <AuthNotice message={notice} />
         <AuthError error={mut.error} mode="sign-up" />
         <AuthSubmit pending={mut.isPending}>{mut.isPending ? 'Building your desk…' : 'Create my desk'}</AuthSubmit>
+        <OAuthButtons />
       </form>
     </AuthShell>
   )

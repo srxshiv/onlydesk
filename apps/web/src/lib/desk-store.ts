@@ -20,7 +20,7 @@ export type DeskWidget = {
   z: number
 }
 
-export type OverlayId = 'store' | 'drawer' | 'palette' | null
+export type OverlayId = 'store' | 'drawer' | 'palette' | 'settings' | null
 
 type DeskState = {
   activeSpace: SpaceId

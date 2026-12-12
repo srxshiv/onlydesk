@@ -14,6 +14,12 @@ export class UserEntity {
   @Column({ name: 'password_hash', nullable: true, type: 'varchar' })
   passwordHash!: string | null
 
+  @Column({ unique: true, nullable: true, type: 'varchar', length: 48 })
+  username!: string | null
+
+  @Column({ nullable: true, type: 'text' })
+  bio!: string | null
+
   @Column({ name: 'avatar_url', nullable: true, type: 'varchar' })
   avatarUrl!: string | null
 

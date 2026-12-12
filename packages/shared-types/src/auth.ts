@@ -2,12 +2,22 @@ export type User = {
   id: string
   email: string
   name: string
+  /** Public handle, required once the user opens Settings. */
+  username: string | null
+  bio: string | null
   avatarUrl: string | null
   createdAt: string
   updatedAt: string
 }
 
-export type AuthProvider = 'google' | 'github' | 'email'
+export type UpdateProfileInput = {
+  username: string
+  bio?: string
+  name?: string
+  avatarUrl?: string | null
+}
+
+export type AuthProvider = 'google' | 'github' | 'facebook' | 'email'
 
 export type SignUpInput = {
   email: string

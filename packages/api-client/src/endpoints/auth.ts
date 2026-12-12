@@ -1,7 +1,11 @@
-import type { AuthTokens, SessionUser, SignInInput, SignUpInput, ApiResult } from '@onlydesk/shared-types'
+import type { AuthTokens, SessionUser, SignInInput, SignUpInput, UpdateProfileInput, ApiResult } from '@onlydesk/shared-types'
 import type { createClient } from '../client.js'
 
 export const authEndpoints = (client: ReturnType<typeof createClient>) => ({
+  /** Settings-modal save: username/bio/name/avatar. */
+  updateProfile: (input: UpdateProfileInput): Promise<ApiResult<SessionUser>> =>
+    client.request(async (w) => w.url('/users/me').patch(input).json<SessionUser>()),
+
   signUp: (input: SignUpInput): Promise<ApiResult<{ user: SessionUser; tokens: AuthTokens }>> =>
     client.request(async (w) => w.url('/auth/sign-up').post(input).json<{ user: SessionUser; tokens: AuthTokens }>()),
 

@@ -15,6 +15,7 @@ export type ContextScopeId =
   | 'social_voice'
   | 'health_log'
   | 'todos'
+  | 'relationships'
 
 export type WorkLogEntry = {
   id: string
@@ -113,6 +114,25 @@ export type TodoEntry = {
   createdAt: string
 }
 
+/** One logged touchpoint with a person. */
+export type RelationshipInteraction = { date: string; note: string; tags: string[] }
+
+/** A person you don't want to lose touch with (Personal CRM's home). */
+export type RelationshipEntry = {
+  id: string
+  userId: string
+  name: string
+  tags: string[]
+  /** Date of the most recent interaction (YYYY-MM-DD). */
+  lastContact: string
+  /** Days of silence before the relationship "decays" and a ping fires. */
+  decayDays: number
+  interactions: RelationshipInteraction[]
+  /** AI-drafted re-connect message, set when the decay timer hits zero. */
+  pingDraft: string | null
+  createdAt: string
+}
+
 /** Maps a scope id to its entry type at the type level. */
 export type ContextEntryByScope = {
   work_log: WorkLogEntry
@@ -124,6 +144,7 @@ export type ContextEntryByScope = {
   social_voice: SocialVoiceSample
   health_log: HealthLogEntry
   todos: TodoEntry
+  relationships: RelationshipEntry
 }
 
 export type ContextQuery<S extends ContextScopeId> = {

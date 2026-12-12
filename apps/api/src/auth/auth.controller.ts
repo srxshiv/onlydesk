@@ -1,5 +1,22 @@
-import { Body, Controller, Get, Post, Req, Res, UnauthorizedException } from '@nestjs/common'
+import { Body, Controller, Get, Headers, Post, Req, Res, UnauthorizedException } from '@nestjs/common'
+import { IsEmail, IsIn, IsOptional, IsString } from 'class-validator'
 import { Request, Response } from 'express'
+import type { AuthProvider } from '@onlydesk/shared-types'
+
+class OAuthSyncDto {
+  @IsIn(['google', 'facebook', 'github'])
+  provider!: AuthProvider
+
+  @IsEmail()
+  email!: string
+
+  @IsString()
+  name!: string
+
+  @IsOptional()
+  @IsString()
+  avatarUrl?: string
+}
 import { AuthService } from './auth.service'
 import { SignInDto, SignUpDto } from './dto/auth.dto'
 import { Public } from '../common/decorators/public.decorator'
@@ -48,10 +65,23 @@ export class AuthController {
     return { ok: true as const }
   }
 
+  /**
+   * Server-to-server bridge for NextAuth OAuth sign-ins: upserts the user and
+   * returns NestJS tokens. Guarded by a shared secret — never callable from
+   * browsers.
+   */
+  @Public()
+  @Post('oauth-sync')
+  async oauthSync(@Body() dto: OAuthSyncDto, @Headers('x-auth-sync-secret') secret: string) {
+    if (!secret || secret !== env.AUTH_SYNC_SECRET) throw new UnauthorizedException()
+    return this.auth.upsertOAuth({ provider: dto.provider, email: dto.email, name: dto.name, avatarUrl: dto.avatarUrl ?? null })
+  }
+
   @Public()
   @Post('refresh')
-  async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const token = (req.cookies as Record<string, string> | undefined)?.refresh_token
+  async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response, @Body() body?: { refreshToken?: string }) {
+    // Browser flows carry the cookie; the NextAuth server bridge sends a body.
+    const token = (req.cookies as Record<string, string> | undefined)?.refresh_token ?? body?.refreshToken
     if (!token) throw new UnauthorizedException()
     const tokens = await this.auth.refresh(token)
     res.cookie('access_token', tokens.accessToken, cookieOpts)

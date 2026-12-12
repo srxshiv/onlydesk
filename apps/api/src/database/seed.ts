@@ -1,9 +1,15 @@
 import 'reflect-metadata'
 import { resumeEditorTool } from '@onlydesk/tool-resume-editor'
 import { smartTodoTool } from '@onlydesk/tool-smart-todo'
+import { ironLogTool } from '@onlydesk/tool-iron-log'
+import { socialMegaphoneTool } from '@onlydesk/tool-social-megaphone'
+import { personalCrmTool } from '@onlydesk/tool-personal-crm'
+import { knowledgeLoomTool } from '@onlydesk/tool-knowledge-loom'
+import { sundayMirrorTool } from '@onlydesk/tool-sunday-mirror'
+import { goalArchitectTool } from '@onlydesk/tool-goal-architect'
 import dataSource from './data-source'
 import { ToolManifestEntity } from '../tools/entities/tool-manifest.entity'
-import { ProjectEntryEntity, SkillEntity, TodoEntity, WorkLogEntity } from '../context/entities'
+import { HealthLogEntity, ProjectEntryEntity, RelationshipEntity, SkillEntity, SocialVoiceEntity, TodoEntity, WorkLogEntity } from '../context/entities'
 import { UserEntity } from '../users/entities/user.entity'
 
 /**
@@ -25,7 +31,7 @@ const daysAgo = (n: number): Date => {
 
 async function seedManifests(): Promise<void> {
   const repo = dataSource.getRepository(ToolManifestEntity)
-  for (const manifest of [resumeEditorTool.manifest, smartTodoTool.manifest]) {
+  for (const manifest of [resumeEditorTool.manifest, smartTodoTool.manifest, ironLogTool.manifest, socialMegaphoneTool.manifest, personalCrmTool.manifest, knowledgeLoomTool.manifest, sundayMirrorTool.manifest, goalArchitectTool.manifest]) {
     await repo.save(repo.create({ toolId: manifest.id, name: manifest.name, version: manifest.version, category: manifest.category, manifest, builtin: true }))
     console.info(`[seed] upserted manifest: ${manifest.id} v${manifest.version}`)
   }
@@ -143,6 +149,115 @@ async function seedGymSplit(userId: string): Promise<void> {
   console.info(`[seed] gym split: ${todos.length} recurring habits + 2 one-offs (8 weeks of history)`)
 }
 
+/** Iron Log: a 6-day Push/Pull/Legs split, 4 weeks deep, with drifting progressive overload. */
+async function seedIronLog(userId: string): Promise<void> {
+  const repo = dataSource.getRepository(HealthLogEntity)
+  const exists = await repo
+    .createQueryBuilder('h')
+    .where(`h.user_id = :userId AND h.payload->>'kind' = 'iron_log'`, { userId })
+    .getCount()
+  if (exists > 0) {
+    console.info('[seed] iron-log history already present — skipping')
+    return
+  }
+
+  const SPLIT: Array<{ day: number; groups: string[]; lifts: Array<[string, number, number, number]> }> = [
+    { day: 1, groups: ['chest', 'shoulders', 'triceps'], lifts: [['Bench press', 80, 3, 5], ['Overhead press', 50, 3, 8], ['Dips', 20, 3, 10]] },
+    { day: 2, groups: ['back', 'biceps'], lifts: [['Deadlift', 140, 3, 3], ['Barbell row', 80, 3, 8], ['Curl', 17.5, 3, 12]] },
+    { day: 3, groups: ['legs'], lifts: [['Squat', 100, 3, 5], ['Leg press', 200, 4, 10], ['Calf raise', 90, 4, 12]] },
+    { day: 4, groups: ['chest', 'shoulders'], lifts: [['Incline bench', 65, 4, 8], ['Lateral raise', 10, 4, 15], ['Overhead press', 47.5, 3, 10]] },
+    { day: 5, groups: ['back', 'arms'], lifts: [['Weighted pull-up', 15, 4, 6], ['Cable row', 70, 3, 10], ['Hammer curl', 15, 3, 12]] },
+    { day: 6, groups: ['legs', 'core'], lifts: [['Front squat', 70, 3, 6], ['Romanian deadlift', 100, 3, 8], ['Hanging leg raise', 0, 3, 15]] },
+  ]
+
+  const rows: HealthLogEntity[] = []
+  for (let back = 28; back >= 1; back--) {
+    const d = daysAgo(back)
+    const slot = SPLIT.find((s) => s.day === d.getDay())
+    if (!slot) continue
+    // skip ~1 in 8 sessions; progress weights ~2.5kg per week trained
+    if ((back + slot.day) % 8 === 0) continue
+    const weeksIn = Math.floor((28 - back) / 7)
+    const exercises = slot.lifts.map(([exercise, w, sets, reps]) => ({ exercise, weight: w + weeksIn * 2.5, sets, reps, rpe: 7 + ((back + sets) % 3) * 0.5, notes: null }))
+    const volume = Math.round(exercises.reduce((v, e) => v + e.weight * e.sets * e.reps, 0))
+    rows.push(repo.create({ userId, date: iso(d), type: 'workout', payload: { kind: 'iron_log', seed: true, date: iso(d), exercises, muscleGroups: slot.groups, volume } }))
+  }
+  await repo.save(rows)
+  console.info(`[seed] iron-log: ${rows.length} PPL sessions over 4 weeks`)
+}
+
+/** Social Megaphone: deploy-flavored milestones + voice samples to clone. */
+async function seedMegaphone(userId: string): Promise<void> {
+  const workRepo = dataSource.getRepository(WorkLogEntity)
+  const voiceRepo = dataSource.getRepository(SocialVoiceEntity)
+  const exists = await workRepo.findOne({ where: { userId, project: 'Deploys' } })
+  if (exists) {
+    console.info('[seed] megaphone data already present — skipping')
+    return
+  }
+  await workRepo.save([
+    workRepo.create({ userId, date: iso(daysAgo(1)), project: 'Deploys', summary: 'Shipped the NestJS grants engine to production — per-tool context permissions with zero-downtime migration, p99 unchanged', tags: ['nestjs', 'deploy', 'seed'] }),
+    workRepo.create({ userId, date: iso(daysAgo(3)), project: 'Deploys', summary: 'Cut Next.js first-load JS 66kB → 22kB by code-splitting tool UIs into lazy chunks', tags: ['nextjs', 'performance', 'seed'] }),
+  ])
+  const voiceCount = await voiceRepo.count({ where: { userId } })
+  if (voiceCount === 0) {
+    await voiceRepo.save([
+      voiceRepo.create({ userId, platform: 'twitter', content: 'shipped it. 66kb → 22kb first load. code splitting is free real estate and nobody uses it', postedAt: daysAgo(20) }),
+      voiceRepo.create({ userId, platform: 'twitter', content: 'hot take: your slow query doesn’t need a bigger db, it needs you to actually read EXPLAIN ANALYZE once in your life', postedAt: daysAgo(45) }),
+      voiceRepo.create({ userId, platform: 'linkedin', content: 'Spent the week moving our tool permissions from manifest-declared to user-granted. The iOS permission model is genuinely underrated as an architecture pattern — explicit grants beat implicit trust every time.', postedAt: daysAgo(60) }),
+    ])
+  }
+  console.info('[seed] megaphone: 2 deploy milestones + voice samples')
+}
+
+/** Personal CRM: 5 contacts with histories; one decayed so the ping flag fires. */
+async function seedRelationships(userId: string): Promise<void> {
+  const repo = dataSource.getRepository(RelationshipEntity)
+  if ((await repo.count({ where: { userId } })) > 0) {
+    console.info('[seed] relationships already present — skipping')
+    return
+  }
+  const mk = (name: string, daysBack: number, decayDays: number, tags: string[], notes: Array<[number, string]>) =>
+    repo.create({
+      userId,
+      name,
+      tags,
+      lastContact: iso(daysAgo(daysBack)),
+      decayDays,
+      interactions: notes.map(([d, note]) => ({ date: iso(daysAgo(d)), note, tags })),
+      pingDraft: null,
+    })
+  await repo.save([
+    mk('Alex Chen', 70, 60, ['ai', 'engineering'], [[70, 'Had coffee, discussed AI harnesses and agent permission models'], [120, 'Met at the LLM meetup, traded BullMQ war stories']]),
+    mk('Priya Sharma', 12, 30, ['design', 'mentor'], [[12, 'Portfolio review call — she suggested warmer empty states'], [40, 'Intro call about design systems']]),
+    mk('Marcus Webb', 95, 90, ['investor'], [[95, 'Pitched the desk concept; he wants to see retention numbers']]),
+    mk('Sara Lindqvist', 25, 60, ['fitness', 'friend'], [[25, 'Leg day together, she hit a squat PR'], [55, 'Planned the 6-day split over ramen']]),
+    mk('Dev Patel', 5, 30, ['cofounder-ish', 'engineering'], [[5, 'Whiteboarded the marketplace sandboxing model'], [15, 'Argued about monorepos vs polyrepos, again']]),
+  ])
+  console.info('[seed] relationships: 5 contacts (Alex Chen is decayed — ping due)')
+}
+
+/** Knowledge Loom: the dummy project the red string ties to. */
+async function seedLoomProject(userId: string): Promise<void> {
+  const repo = dataSource.getRepository(ProjectEntryEntity)
+  if (await repo.findOne({ where: { userId, name: 'AI Dashboard Engine' } })) {
+    console.info('[seed] loom project already present — skipping')
+    return
+  }
+  await repo.save(
+    repo.create({
+      userId,
+      name: 'AI Dashboard Engine',
+      description: 'Realtime analytics dashboard with LLM-generated insights: NestJS ingest workers, Postgres + jsonb event store, Next.js front with streamed charts.',
+      url: null,
+      startDate: iso(daysAgo(90)),
+      endDate: null,
+      tech: ['NestJS', 'PostgreSQL', 'Next.js', 'BullMQ', 'Gemini'],
+    }),
+  )
+  console.info('[seed] loom: "AI Dashboard Engine" project added')
+}
+
 async function seed(): Promise<void> {
   await dataSource.initialize()
   console.info('[seed] connected')
@@ -160,6 +275,10 @@ async function seed(): Promise<void> {
     console.info(`[seed] seeding test data for ${target.email}`)
     await seedProfessionalContext(target.id)
     await seedGymSplit(target.id)
+    await seedIronLog(target.id)
+    await seedMegaphone(target.id)
+    await seedRelationships(target.id)
+    await seedLoomProject(target.id)
   }
 
   await dataSource.destroy()

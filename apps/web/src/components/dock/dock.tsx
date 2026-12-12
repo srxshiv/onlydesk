@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Command, Database, LayoutGrid, Move, Store } from 'lucide-react'
+import { Command, Database, LayoutGrid, Move, Store, UserRound } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { useDeskStore } from '@/lib/desk-store'
 import { FOCUS_SPACES, getSpace, type SpaceId } from '@/lib/spaces'
@@ -101,6 +101,10 @@ export const Dock = () => {
             <span className="h-3.5 w-3.5 rounded-full border-2 border-line/30" style={{ backgroundColor: space.accent, boxShadow: `0 0 12px ${space.accent}99` }} />
           </DockIcon>
         </div>
+
+        <DockIcon label="Settings" active={overlay === 'settings'} onClick={() => openOverlay('settings')}>
+          <UserRound size={18} strokeWidth={1.7} />
+        </DockIcon>
 
         <DockIcon label={layoutMode === 'grid' ? 'Switch to freeform' : 'Snap to grid'} onClick={toggleLayoutMode}>
           {layoutMode === 'grid' ? <Move size={18} strokeWidth={1.7} /> : <LayoutGrid size={18} strokeWidth={1.7} />}

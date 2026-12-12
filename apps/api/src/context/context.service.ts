@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm'
 import { Repository, type ObjectLiteral } from 'typeorm'
 import { subject } from '@casl/ability'
 import type { ContextScopeId } from '@onlydesk/shared-types'
-import { ContextSummaryEntity, EducationEntity, GoalEntity, HealthLogEntity, JobTargetEntity, ProjectEntryEntity, SkillEntity, SocialVoiceEntity, TodoEntity, WorkLogEntity } from './entities'
+import { ContextSummaryEntity, EducationEntity, GoalEntity, HealthLogEntity, JobTargetEntity, ProjectEntryEntity, SkillEntity, RelationshipEntity, SocialVoiceEntity, TodoEntity, WorkLogEntity } from './entities'
 import { isBuiltinScope } from './context.constants'
 import { AbilityFactory } from '../common/casl/ability.factory'
 
@@ -17,6 +17,7 @@ type ScopeRepoMap = {
   social_voice: Repository<SocialVoiceEntity>
   health_log: Repository<HealthLogEntity>
   todos: Repository<TodoEntity>
+  relationships: Repository<RelationshipEntity>
 }
 
 @Injectable()
@@ -33,10 +34,11 @@ export class ContextService {
     @InjectRepository(SocialVoiceEntity) socialVoice: Repository<SocialVoiceEntity>,
     @InjectRepository(HealthLogEntity) healthLog: Repository<HealthLogEntity>,
     @InjectRepository(TodoEntity) todos: Repository<TodoEntity>,
+    @InjectRepository(RelationshipEntity) relationships: Repository<RelationshipEntity>,
     @InjectRepository(ContextSummaryEntity) private readonly summaries: Repository<ContextSummaryEntity>,
     private readonly abilities: AbilityFactory,
   ) {
-    this.repos = { work_log: workLog, job_target: jobTarget, skills, projects, education, goals, social_voice: socialVoice, health_log: healthLog, todos }
+    this.repos = { work_log: workLog, job_target: jobTarget, skills, projects, education, goals, social_voice: socialVoice, health_log: healthLog, todos, relationships }
   }
 
   /** Narrow a route param to a built-in scope id (custom scopes are handled separately). */

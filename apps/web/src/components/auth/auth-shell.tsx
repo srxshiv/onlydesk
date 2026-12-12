@@ -85,6 +85,43 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(({ label, 
 })
 AuthInput.displayName = 'AuthInput'
 
+/* ===== OAuth ===== */
+
+/**
+ * Google + Meta sign-in. Providers activate when their keys land in .env.local
+ * (AUTH_GOOGLE_ID/SECRET, AUTH_FACEBOOK_ID/SECRET); until then the buttons
+ * surface a friendly note instead of a dead redirect.
+ */
+export const OAuthButtons = () => {
+  const [note, setNote] = useState<string | null>(null)
+  const go = async (provider: 'google' | 'facebook') => {
+    const { signIn } = await import('next-auth/react')
+    try {
+      await signIn(provider, { callbackUrl: '/desk' })
+    } catch {
+      setNote('That provider isn’t configured yet — add its keys to .env.local.')
+    }
+  }
+  return (
+    <div className="space-y-2 pt-1">
+      <div className="flex items-center gap-3">
+        <span className="h-px flex-1 bg-line/10" />
+        <span className="text-[10px] uppercase tracking-wider text-ink-dim/60">or</span>
+        <span className="h-px flex-1 bg-line/10" />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => go('google')} className="flex h-10 items-center justify-center gap-2 rounded-xl border border-line/10 bg-pane/[0.05] text-xs text-ink transition-colors hover:bg-pane/[0.1]">
+          <span className="font-display text-sm">G</span> Google
+        </button>
+        <button type="button" onClick={() => go('facebook')} className="flex h-10 items-center justify-center gap-2 rounded-xl border border-line/10 bg-pane/[0.05] text-xs text-ink transition-colors hover:bg-pane/[0.1]">
+          <span className="font-display text-sm">f</span> Meta
+        </button>
+      </div>
+      {note && <p className="text-center text-[10px] text-ink-dim/70">{note}</p>}
+    </div>
+  )
+}
+
 /* ===== Submit + error ===== */
 
 export const AuthSubmit = ({ pending, children, disabled }: { pending: boolean; children: ReactNode; disabled?: boolean }) => (

@@ -50,6 +50,9 @@ export const env = createEnv({
     GITHUB_CLIENT_SECRET: z.string().optional(),
     GITHUB_CALLBACK_URL: z.string().url().optional(),
 
+    /** Shared secret for the NextAuth server-to-server OAuth sync endpoint. */
+    AUTH_SYNC_SECRET: z.string().min(16).default('dev-auth-sync-secret-change-me'),
+
     GOOGLE_API_KEY: z.string().optional(),
     GEMINI_DEFAULT_MODEL: z.string().default('gemini-2.5-pro'),
   },

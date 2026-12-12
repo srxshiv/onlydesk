@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { CalendarCheck2, Check, Flame, Grid3X3, Loader2 } from 'lucide-react'
+import { BrainCircuit, CalendarCheck2, Check, Flame, Grid3X3, Loader2 } from 'lucide-react'
 import type { TodoEntry } from '@onlydesk/shared-types'
 import { cn, Chip, useScopeRecords, useUpdateRecord, currentStreak, heatmapData, isCompletedOn, isRecurring, isScheduledOn, isoDate, toggleCompletion, weekDates, type ToolWorkspaceProps } from '@onlydesk/tool-ui-kit'
 import { OmniBar } from './desk-icon'
+import { BrainDumpView } from './brain-dump'
 
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
@@ -16,7 +17,7 @@ const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
  */
 export const ToolWorkspace = (_props: ToolWorkspaceProps) => {
   const records = useScopeRecords('todos')
-  const [tab, setTab] = useState<'matrix' | 'streaks'>('matrix')
+  const [tab, setTab] = useState<'matrix' | 'streaks' | 'dump'>('matrix')
   const todos = (records.data ?? []) as unknown as TodoEntry[]
   const habits = todos.filter(isRecurring)
   const oneOffs = todos.filter((t) => !isRecurring(t) && t.status === 'open')
@@ -31,6 +32,9 @@ export const ToolWorkspace = (_props: ToolWorkspaceProps) => {
         </button>
         <button onClick={() => setTab('streaks')} className={cn('flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors', tab === 'streaks' ? 'bg-accent/20 text-ink' : 'text-ink-dim hover:text-ink')}>
           <Flame size={13} /> Streaks
+        </button>
+        <button onClick={() => setTab('dump')} className={cn('flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors', tab === 'dump' ? 'bg-accent/20 text-ink' : 'text-ink-dim hover:text-ink')}>
+          <BrainCircuit size={13} /> Brain Dump
         </button>
         <span className="ml-auto flex items-center gap-1.5 text-xs text-ink-dim">
           <Flame size={13} className="text-accent" /> {streak} day streak
@@ -47,6 +51,8 @@ export const ToolWorkspace = (_props: ToolWorkspaceProps) => {
             <HabitMatrix habits={habits} week={week} />
             <OneOffList oneOffs={oneOffs} />
           </div>
+        ) : tab === 'dump' ? (
+          <BrainDumpView />
         ) : (
           <StreakHeatmap todos={todos} />
         )}

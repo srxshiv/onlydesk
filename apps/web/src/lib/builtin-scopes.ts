@@ -125,6 +125,21 @@ export const BUILTIN_SCOPES_META: readonly BuiltinScopeMeta[] = [
     ],
   },
   {
+    id: 'relationships',
+    pillar: 'personal',
+    name: 'Relationships',
+    description: 'People and touchpoints — the Personal CRM writes here.',
+    arrayFields: ['tags'],
+    jsonFields: ['interactions'],
+    fields: [
+      { name: 'name', label: 'Name', type: 'string', required: true },
+      { name: 'lastContact', label: 'Last contact', type: 'date', required: true },
+      { name: 'decayDays', label: 'Ping after (days)', type: 'number' },
+      { name: 'tags', label: 'Tags (comma separated)', type: 'string' },
+      { name: 'interactions', label: 'Interactions (JSON)', type: 'text' },
+    ],
+  },
+  {
     id: 'health_log',
     pillar: 'personal',
     name: 'Health Log',

@@ -10,6 +10,7 @@ import { Dock } from '@/components/dock/dock'
 import { ContextDrawer } from '@/components/drawer/context-drawer'
 import { AppStore } from '@/components/overlays/app-store'
 import { CommandPalette } from '@/components/overlays/command-palette'
+import { SettingsModal } from '@/components/overlays/settings-modal'
 import { WorkspaceModal } from '@/components/workspaces/workspace-modal'
 import { buildLayoutPayload, useDeskStore } from '@/lib/desk-store'
 import { getSpace, spaceCssVars } from '@/lib/spaces'
@@ -107,6 +108,7 @@ export const DeskShell = () => {
       <ContextDrawer open={overlay === 'drawer'} onClose={closeOverlay} />
       <AppStore open={overlay === 'store'} onClose={closeOverlay} />
       <CommandPalette open={overlay === 'palette'} onClose={closeOverlay} />
+      <SettingsModal open={overlay === 'settings'} onClose={closeOverlay} />
     </motion.div>
   )
 }

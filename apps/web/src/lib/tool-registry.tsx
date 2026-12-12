@@ -32,6 +32,30 @@ const REGISTRY: Record<string, ToolComponents> = {
     DeskIcon: dynamic(() => import('@onlydesk/tool-resume-editor/ui').then((m) => m.ToolDeskIcon), { ssr: false }),
     Workspace: dynamic(() => import('@onlydesk/tool-resume-editor/ui').then((m) => m.ToolWorkspace), { ssr: false, loading: WorkspaceLoading }),
   },
+  'iron-log': {
+    DeskIcon: dynamic(() => import('@onlydesk/tool-iron-log/ui').then((m) => m.ToolDeskIcon), { ssr: false }),
+    Workspace: dynamic(() => import('@onlydesk/tool-iron-log/ui').then((m) => m.ToolWorkspace), { ssr: false, loading: WorkspaceLoading }),
+  },
+  'social-megaphone': {
+    DeskIcon: dynamic(() => import('@onlydesk/tool-social-megaphone/ui').then((m) => m.ToolDeskIcon), { ssr: false }),
+    Workspace: dynamic(() => import('@onlydesk/tool-social-megaphone/ui').then((m) => m.ToolWorkspace), { ssr: false, loading: WorkspaceLoading }),
+  },
+  'personal-crm': {
+    DeskIcon: dynamic(() => import('@onlydesk/tool-personal-crm/ui').then((m) => m.ToolDeskIcon), { ssr: false }),
+    Workspace: dynamic(() => import('@onlydesk/tool-personal-crm/ui').then((m) => m.ToolWorkspace), { ssr: false, loading: WorkspaceLoading }),
+  },
+  'knowledge-loom': {
+    DeskIcon: dynamic(() => import('@onlydesk/tool-knowledge-loom/ui').then((m) => m.ToolDeskIcon), { ssr: false }),
+    Workspace: dynamic(() => import('@onlydesk/tool-knowledge-loom/ui').then((m) => m.ToolWorkspace), { ssr: false, loading: WorkspaceLoading }),
+  },
+  'sunday-mirror': {
+    DeskIcon: dynamic(() => import('@onlydesk/tool-sunday-mirror/ui').then((m) => m.ToolDeskIcon), { ssr: false }),
+    Workspace: dynamic(() => import('@onlydesk/tool-sunday-mirror/ui').then((m) => m.ToolWorkspace), { ssr: false, loading: WorkspaceLoading }),
+  },
+  'goal-architect': {
+    DeskIcon: dynamic(() => import('@onlydesk/tool-goal-architect/ui').then((m) => m.ToolDeskIcon), { ssr: false }),
+    Workspace: dynamic(() => import('@onlydesk/tool-goal-architect/ui').then((m) => m.ToolWorkspace), { ssr: false, loading: WorkspaceLoading }),
+  },
   'smart-todo': {
     DeskIcon: dynamic(() => import('@onlydesk/tool-smart-todo/ui').then((m) => m.ToolDeskIcon), { ssr: false }),
     Workspace: dynamic(() => import('@onlydesk/tool-smart-todo/ui').then((m) => m.ToolWorkspace), { ssr: false, loading: WorkspaceLoading }),

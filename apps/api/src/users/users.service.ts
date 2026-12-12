@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common'
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
 import type { SessionUser, AuthProvider } from '@onlydesk/shared-types'
@@ -8,6 +8,8 @@ const toSessionUser = (u: UserEntity): SessionUser => ({
   id: u.id,
   email: u.email,
   name: u.name,
+  username: u.username,
+  bio: u.bio,
   avatarUrl: u.avatarUrl,
   providers: u.providers as AuthProvider[],
   createdAt: u.createdAt.toISOString(),
@@ -37,6 +39,20 @@ export class UsersService {
       avatarUrl: input.avatarUrl ?? null,
     })
     return this.repo.save(e)
+  }
+
+  /** Profile fields the Settings modal owns. Username collisions → 409. */
+  async updateProfile(userId: string, patch: { username: string; bio?: string; name?: string; avatarUrl?: string | null }): Promise<SessionUser> {
+    const u = await this.repo.findOne({ where: { id: userId } })
+    if (!u) throw new NotFoundException()
+    const taken = await this.repo.findOne({ where: { username: patch.username } })
+    if (taken && taken.id !== userId) throw new ConflictException('That username is taken')
+    u.username = patch.username
+    if (patch.bio !== undefined) u.bio = patch.bio
+    if (patch.name) u.name = patch.name
+    if (patch.avatarUrl !== undefined) u.avatarUrl = patch.avatarUrl
+    await this.repo.save(u)
+    return this.findById(userId)
   }
 
   async addProvider(userId: string, provider: AuthProvider): Promise<void> {
